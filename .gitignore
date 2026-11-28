@@ -13,3 +13,5 @@
 
 # Local development settings
 appsettings.Development.json
+
+*.txt
