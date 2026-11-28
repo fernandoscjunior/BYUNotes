@@ -7,13 +7,21 @@ using Microsoft.JSInterop;
 
 namespace BYUNotes.Web.Services;
 
-public class ExportNoteService(IJSRuntime JS)
+public class ExportNoteService(
+    IJSRuntime JS,
+    CurrentUserService currentUserService
+    )
 {
     public async Task ExportNoteAsync(string format, Note? selectedNote)
     {
         if (selectedNote is null)
             return;
-
+        var userId = await currentUserService.GetUserIdAsync();
+        if (selectedNote.UserId != userId)
+        {
+            throw new UnauthorizedAccessException(
+                "You are not authorized on this note.");
+        }
         format = format.Trim().ToLowerInvariant();
 
         // Existing text-based exports
@@ -50,7 +58,12 @@ public class ExportNoteService(IJSRuntime JS)
     {
         if (selectedNote is null)
             return;
-
+        var userId = await currentUserService.GetUserIdAsync();
+        if (selectedNote.UserId != userId)
+        {
+            throw new UnauthorizedAccessException(
+                "You are not authorized on this note.");
+        }
         var note = selectedNote;
         var extension = markdown ? ".md" : ".txt";
 

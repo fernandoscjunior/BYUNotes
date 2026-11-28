@@ -3,6 +3,9 @@ using BYUNotes.Web.Data;
 using BYUNotes.Web.Models;
 using BYUNotes.Web.Services;
 using Microsoft.EntityFrameworkCore;
+using BYUNotes.Web.Components.Account;
+using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,6 +22,28 @@ builder.Services.AddRazorComponents()
 builder.Services.AddScoped<NoteService>();
 builder.Services.AddScoped<ExportNoteService>();
 
+builder.Services.AddCascadingAuthenticationState();
+
+builder.Services.AddScoped<IdentityUserAccessor>();
+
+builder.Services.AddScoped<IdentityRedirectManager>();
+
+builder.Services.AddScoped<AuthenticationStateProvider, IdentityRevalidatingAuthenticationStateProvider>();
+
+builder.Services.AddAuthentication(options =>
+    {
+        options.DefaultScheme = IdentityConstants.ApplicationScheme;
+        options.DefaultSignInScheme = IdentityConstants.ExternalScheme;
+    })
+    .AddIdentityCookies();
+
+builder.Services.AddIdentityCore<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = false)
+    .AddEntityFrameworkStores<NotesDbContext>()
+    .AddSignInManager()
+    .AddDefaultTokenProviders();
+
+builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
+builder.Services.AddScoped<CurrentUserService>();
 
 var app = builder.Build();
 
@@ -47,4 +72,6 @@ using (var scope = app.Services.CreateScope())
     using var db = factory.CreateDbContext();
     db.Database.Migrate();
 }
+
+app.MapAdditionalIdentityEndpoints();
 app.Run();
