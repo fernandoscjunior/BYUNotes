@@ -1,10 +1,11 @@
 
 using BYUNotes.Web.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 
 namespace BYUNotes.Web.Data;
 
-public class NotesDbContext : DbContext
+public class NotesDbContext : IdentityDbContext<ApplicationUser>
 {
     public NotesDbContext(DbContextOptions<NotesDbContext> options)
         : base(options)
@@ -20,6 +21,18 @@ public class NotesDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        
+        modelBuilder.Entity<Note>()
+            .HasOne(note => note.User)
+            .WithMany(user => user.Notes)
+            .HasForeignKey(note => note.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<Label>()
+            .HasOne(label => label.User)
+            .WithMany(user => user.Labels)
+            .HasForeignKey(label => label.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
 
         modelBuilder.Entity<NoteLabel>()
             .HasKey(noteLabel => new { noteLabel.NoteId, noteLabel.LabelId });
