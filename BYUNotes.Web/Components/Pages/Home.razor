@@ -1,5 +1,4 @@
-﻿
-@page "/"
+﻿@page "/"
 @using System.Linq
 @using BYUNotes.Web.Components.Pages.Notes
 @using BYUNotes.Web.Models
@@ -608,9 +607,5 @@
         {
             isExporting = false;
         }
-    }
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        Guid test = selectedNote.Id;
     }
 }
