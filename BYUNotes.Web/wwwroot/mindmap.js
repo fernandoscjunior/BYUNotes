@@ -18,15 +18,22 @@ window.mindMap = {
         let suppressClick = false;
         let saving = false;
 
+        function parseCoord(value) {
+            return parseFloat(String(value ?? "0").replace(",", ".")) || 0;
+        }
+
         function getPoint(event) {
+            const ctm = svg.getScreenCTM();
+            if (!ctm) {
+                return { x: 0, y: 0 };
+            }
+
             const point = svg.createSVGPoint();
 
             point.x = event.clientX;
             point.y = event.clientY;
 
-            return point.matrixTransform(
-                svg.getScreenCTM().inverse()
-            );
+            return point.matrixTransform(ctm.inverse());
         }
 
         function pointerDown(event) {
@@ -40,8 +47,8 @@ window.mindMap = {
             activePointer = event.pointerId;
             startPoint = getPoint(event);
 
-            originalX = Number(node.getAttribute("x"));
-            originalY = Number(node.getAttribute("y"));
+            originalX = parseCoord(node.getAttribute("x"));
+            originalY = parseCoord(node.getAttribute("y"));
 
             moved = false;
             suppressClick = false;
@@ -93,10 +100,10 @@ window.mindMap = {
             activeNode.style.cursor = "grabbing";
 
             const centerX =
-                x + Number(activeNode.getAttribute("width")) / 2;
+                x + parseCoord(activeNode.getAttribute("width")) / 2;
 
             const centerY =
-                y + Number(activeNode.getAttribute("height")) / 2;
+                y + parseCoord(activeNode.getAttribute("height")) / 2;
 
             updateLines(
                 activeNode.dataset.nodeId,
@@ -124,13 +131,17 @@ window.mindMap = {
 
             if (!wasMoved) return;
 
+            setTimeout(() => {
+                suppressClick = false;
+            }, 0);
+
             const id = node.dataset.nodeId;
 
-            const x = Number(node.getAttribute("x"))
-                + Number(node.getAttribute("width")) / 2;
+            const x = parseCoord(node.getAttribute("x"))
+                + parseCoord(node.getAttribute("width")) / 2;
 
-            const y = Number(node.getAttribute("y"))
-                + Number(node.getAttribute("height")) / 2;
+            const y = parseCoord(node.getAttribute("y"))
+                + parseCoord(node.getAttribute("height")) / 2;
 
             saving = true;
 
