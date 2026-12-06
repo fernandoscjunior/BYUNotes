@@ -64,6 +64,8 @@ public class NotesDbContext : IdentityDbContext<ApplicationUser>
         modelBuilder.Entity<ChartingNote>();
         
         modelBuilder.Entity<SentenceNote>();
+
+        modelBuilder.Entity<FlashcardNote>();
     }
 }
 

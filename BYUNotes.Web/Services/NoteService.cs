@@ -17,6 +17,7 @@ public class NoteService(
             .Where(u => u.UserId == userId)
             .AsSplitQuery()
             .Include(n => (n as CornellNote)!.Cues)
+            .Include(n => (n as FlashcardNote)!.Flashcards)
             .Include(n => n.NoteLabels)
                 .ThenInclude(noteLabel => noteLabel.Label)
             .OrderByDescending(n => n.LastEdited)
@@ -193,6 +194,54 @@ public class NoteService(
 
             await db.SaveChangesAsync();
         }
+        else if (note is FlashcardNote flashcardNote)
+        {
+            var existingNote = await db.Notes
+                .OfType<FlashcardNote>()
+                .Include(n => n.Flashcards)
+                .FirstOrDefaultAsync(n => n.Id == note.Id);
+
+            if (existingNote is null)
+                throw new InvalidOperationException("The Flashcard note no longer exists.");
+
+            // Delete removed cues
+            var deletedFlashcards = existingNote.Flashcards
+                .Where(c => !flashcardNote.Flashcards.Any(n => n.Id == c.Id))
+                .ToList();
+
+            foreach (var flashcard in deletedFlashcards)
+            {
+                existingNote.Flashcards.Remove(flashcard);
+                db.Remove(flashcard);
+            }
+
+            // Add or update flashcards
+            foreach (var flashcard in flashcardNote.Flashcards)
+            {
+                var existingFlashcard = existingNote.Flashcards
+                    .FirstOrDefault(c => c.Id == flashcard.Id);
+
+                if (existingFlashcard is null)
+                {
+                    var newFlashcard = new FlashcardDetail
+                    {
+                        Id = flashcard.Id,
+                        FlashcardSequence = flashcard.FlashcardSequence,
+                        Front = flashcard.Front,
+                        Back = flashcard.Back
+                    };
+
+                    db.Entry(newFlashcard).State = EntityState.Added;
+                    existingNote.Flashcards.Add(newFlashcard);
+                }
+                else
+                {
+                    db.Entry(existingFlashcard).CurrentValues.SetValues(flashcard);
+                }
+            }
+
+            await db.SaveChangesAsync();
+        }        
         else
         {
             await db.SaveChangesAsync();
