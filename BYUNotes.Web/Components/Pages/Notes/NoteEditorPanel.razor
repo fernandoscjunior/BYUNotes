@@ -246,6 +246,15 @@
                 OnDelete="DeleteNoteAsync"
                 FocusField="@FocusField" />
         }
+        <!-- FLASHCARD NOTES -->
+        @if (SelectedNote is FlashcardNote flashcardNote)
+        {
+            <FlashcardNoteComponent
+                @key="flashcardNote.Id"
+                SelectedNote="@flashcardNote"
+                OnDelete="DeleteNoteAsync"
+                FocusField="@FocusField" />
+        }        
     }
     else
     {
