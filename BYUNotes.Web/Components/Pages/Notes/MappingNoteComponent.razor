@@ -1,4 +1,5 @@
 
+@using System.Globalization
 @using System.Text.Json
 @using Microsoft.JSInterop
 @using BYUNotes.Web.Models
@@ -275,9 +276,9 @@
                             border-radius: 8px;">
 
                     <svg id="mapping-preview"
-                         viewBox="@($"0 0 {CanvasWidth} {CanvasHeight}")"
-                         width="@(CanvasWidth * zoom)"
-                         height="@(CanvasHeight * zoom)"
+                         viewBox="@($"0 0 {Fmt(CanvasWidth)} {Fmt(CanvasHeight)}")"
+                         width="@Fmt(CanvasWidth * zoom)"
+                         height="@Fmt(CanvasHeight * zoom)"
                          style="touch-action: none;
                                 user-select: none;
                                 display: block;">
@@ -298,10 +299,10 @@
                             <line @key="@($"line-{branch.Id}")"
                                   data-child-id="@branch.Id.ToString()"
                                   data-parent-id="@(parent?.Id.ToString() ?? "root")"
-                                  x1="@startX"
-                                  y1="@startY"
-                                  x2="@endX"
-                                  y2="@endY"
+                                  x1="@Fmt(startX)"
+                                  y1="@Fmt(startY)"
+                                  x2="@Fmt(endX)"
+                                  y2="@Fmt(endY)"
                                   stroke="@branch.Color"
                                   stroke-width="3"
                                   pointer-events="none" />
@@ -310,8 +311,8 @@
                         <!-- CENTRAL TOPIC -->
 
                         <foreignObject data-node-id="root"
-                                       x="@(rootX - 110)"
-                                       y="@(rootY - 40)"
+                                       x="@Fmt(rootX - 110)"
+                                       y="@Fmt(rootY - 40)"
                                        width="220"
                                        height="80">
 
@@ -348,8 +349,8 @@
                             <foreignObject
                                 @key="branch.Id"
                                 data-node-id="@branch.Id.ToString()"
-                                x="@((branch.X ?? 500) - 110)"
-                                y="@((branch.Y ?? 250) - 65)"
+                                x="@Fmt((branch.X ?? 500) - 110)"
+                                y="@Fmt((branch.Y ?? 250) - 65)"
                                 width="220"
                                 height="130">
 
@@ -415,7 +416,7 @@
             pointer-events: none;">
 
     <div id="note-export-preview"
-         style="width: @(CanvasWidth + 80)px;
+         style="width: @(Fmt(CanvasWidth + 80))px;
                 padding: 40px;
                 box-sizing: border-box;
                 background: #ffffff;
@@ -462,16 +463,16 @@
 
         <!-- COMPLETE MIND MAP -->
         <div style="position: relative;
-                    width: @(CanvasWidth)px;
-                    height: @(CanvasHeight)px;
+                    width: @(Fmt(CanvasWidth))px;
+                    height: @(Fmt(CanvasHeight))px;
                     background: #f8fafc;
                     border-radius: 8px;">
 
             <!-- CONNECTING LINES -->
             <svg xmlns="http://www.w3.org/2000/svg"
-                 width="@CanvasWidth"
-                 height="@CanvasHeight"
-                 viewBox="@($"0 0 {CanvasWidth} {CanvasHeight}")"
+                 width="@Fmt(CanvasWidth)"
+                 height="@Fmt(CanvasHeight)"
+                 viewBox="@($"0 0 {Fmt(CanvasWidth)} {Fmt(CanvasHeight)}")"
                  style="position: absolute;
                         top: 0;
                         left: 0;
@@ -489,10 +490,10 @@
                     double endY = branch.Y ?? 250;
 
                     <line @key="@($"export-line-{branch.Id}")"
-                          x1="@startX"
-                          y1="@startY"
-                          x2="@endX"
-                          y2="@endY"
+                          x1="@Fmt(startX)"
+                          y1="@Fmt(startY)"
+                          x2="@Fmt(endX)"
+                          y2="@Fmt(endY)"
                           stroke="@branch.Color"
                           stroke-width="3" />
                 }
@@ -501,8 +502,8 @@
 
             <!-- CENTRAL TOPIC -->
             <div style="position: absolute;
-                        left: @(rootX - 110)px;
-                        top: @(rootY - 40)px;
+                        left: @(Fmt(rootX - 110))px;
+                        top: @(Fmt(rootY - 40))px;
                         width: 220px;
                         height: 80px;
                         background: @rootColor;
@@ -527,8 +528,8 @@
             {
                 <div @key="@($"export-node-{branch.Id}")"
                      style="position: absolute;
-                            left: @((branch.X ?? 500) - 110)px;
-                            top: @((branch.Y ?? 250) - 65)px;
+                            left: @(Fmt((branch.X ?? 500) - 110))px;
+                            top: @(Fmt((branch.Y ?? 250) - 65))px;
                             width: 220px;
                             height: 130px;
                             border: 3px solid @branch.Color;
@@ -667,6 +668,9 @@
         "#475569"
     };
 
+    private static string Fmt(double value) =>
+        value.ToString("0.##", CultureInfo.InvariantCulture);
+
     private double CanvasWidth =>
         Math.Max(
             Math.Max(1000, rootX + 200),
@@ -785,8 +789,8 @@ public async Task SaveNodePosition(
 
         if (nodeId == "root")
         {
-            rootX = Math.Max(110, x);
-            rootY = Math.Max(40, y);
+            rootX = Math.Round(Math.Max(110, x), 2);
+            rootY = Math.Round(Math.Max(40, y), 2);
 
             selectedParentId = "";
         }
@@ -798,8 +802,8 @@ public async Task SaveNodePosition(
             if (branch is null)
                 return;
 
-            branch.X = Math.Max(110, x);
-            branch.Y = Math.Max(65, y);
+            branch.X = Math.Round(Math.Max(110, x), 2);
+            branch.Y = Math.Round(Math.Max(65, y), 2);
 
             selectedParentId = branch.Id.ToString();
         }
@@ -874,11 +878,11 @@ public async Task SaveNodePosition(
         double angle =
             Math.PI / 2 + siblingCount * Math.PI / 4;
 
-        double x = Math.Max(
-            120, parentX + Math.Cos(angle) * 300);
+        double x = Math.Round(Math.Max(
+            120, parentX + Math.Cos(angle) * 300), 2);
 
-        double y = Math.Max(
-            70, parentY + Math.Sin(angle) * 200);
+        double y = Math.Round(Math.Max(
+            70, parentY + Math.Sin(angle) * 200), 2);
 
         // Avoid overlapping the central topic or other branches.
 
@@ -936,23 +940,23 @@ public async Task SaveNodePosition(
     private async Task MoveBranch(
         MappingBranch branch, double dx, double dy)
     {
-        branch.X = Math.Max(
-            120, (branch.X ?? 500) + dx);
+        branch.X = Math.Round(Math.Max(
+            120, (branch.X ?? 500) + dx), 2);
 
-        branch.Y = Math.Max(
-            70, (branch.Y ?? 250) + dy);
+        branch.Y = Math.Round(Math.Max(
+            70, (branch.Y ?? 250) + dy), 2);
 
         await SaveNoteAsync();
     }
 
     private void ZoomIn()
     {
-        zoom = Math.Min(2.0, zoom + 0.1);
+        zoom = Math.Round(Math.Min(2.0, zoom + 0.1), 2);
     }
 
     private void ZoomOut()
     {
-        zoom = Math.Max(0.2, zoom - 0.1);
+        zoom = Math.Round(Math.Max(0.2, zoom - 0.1), 2);
     }
 
     private void ResetZoom()
