@@ -313,6 +313,17 @@ namespace BYUNotes.Web.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("BYUNotes.Web.Models.BoxingNote", b =>
+                {
+                    b.HasBaseType("BYUNotes.Web.Models.Note");
+
+                    b.Property<string>("BoxesJson")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasDiscriminator().HasValue("BoxingNote");
+                });
+
             modelBuilder.Entity("BYUNotes.Web.Models.ChartingNote", b =>
                 {
                     b.HasBaseType("BYUNotes.Web.Models.Note");

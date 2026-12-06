@@ -1,4 +1,4 @@
-
+﻿
 using System.Linq;
 using System.Text;
 using System.Text.Json;
@@ -298,6 +298,48 @@ public class ExportNoteService(
                 }
             }
         }
+        else if (note is BoxingNote boxingNote)
+        {
+            var boxes = JsonSerializer.Deserialize<List<NoteBox>>(
+                string.IsNullOrWhiteSpace(boxingNote.BoxesJson)
+                    ? "[]"
+                    : boxingNote.BoxesJson
+            ) ?? new List<NoteBox>();
+
+            boxes = boxes.OrderBy(box => box.Order).ToList();
+
+            if (boxes.Count == 0)
+            {
+                builder.AppendLine("No boxes recorded.");
+            }
+
+            for (int i = 0; i < boxes.Count; i++)
+            {
+                var box = boxes[i];
+
+                var boxTitle = string.IsNullOrWhiteSpace(box.Title)
+                    ? $"Box {i + 1}"
+                    : box.Title;
+
+                builder.AppendLine(markdown
+                    ? $"## {boxTitle}"
+                    : $"BOX {i + 1}: {boxTitle}");
+
+                if (!markdown)
+                {
+                    builder.AppendLine(new string('-', 40));
+                }
+
+                builder.AppendLine();
+                builder.AppendLine(box.Content);
+                builder.AppendLine();
+            }
+
+            builder.AppendLine(markdown
+                ? $"**Total boxes:** {boxes.Count}"
+                : $"Total boxes: {boxes.Count}");
+        }
+
         else if (note is SentenceNote sentenceNote)
 {
     var sentences = JsonSerializer.Deserialize<List<SentenceEntry>>(
