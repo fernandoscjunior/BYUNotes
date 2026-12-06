@@ -4,10 +4,18 @@
 
 @inject NoteService NoteService
 
-<div class="d-flex flex-column">
-    <h3 class="mb-0">My Notes</h3>
-    <hr />
+<div class="d-flex flex-column ">
+    <div class="d-flex justify-content-between align-items-center"
+        @onclick="ToggleNotesPanel">
 
+        @if (IsNotesExpanded)
+        {
+            <h3 class="mb-0">My Notes</h3>
+        }
+
+        <i class="bi @(IsNotesExpanded ? "bi-chevron-left" : "bi-chevron-right")"></i>
+    </div>
+<div class="@(IsNotesExpanded ? "" : "d-none")">
     <input class="form-control mb-3"
            placeholder="Search notes..."
            @bind="searchText"
@@ -48,6 +56,7 @@
         @foreach (var group in groupedNotes)
         {
             <h5 class="mt-2">@(group.Key == "" ? "No subject" : group.Key)</h5>
+            
             @foreach (var note in group)
             {
                 <button type="button"
@@ -108,7 +117,7 @@
 
     </button>
 </div>
-
+</div>
 @code {
     [Parameter, EditorRequired]
     public List<Note> Notes { get; set; } = new();
@@ -125,6 +134,15 @@
     [Parameter]
     public EventCallback<Note> OnNoteCreated { get; set; }
 
+[Parameter]
+    public EventCallback<Note> OnNoteUpdated { get; set; }
+
+    [Parameter]
+    public bool IsNotesExpanded { get; set; }
+
+    [Parameter]
+    public EventCallback OnToggleNotesPanel { get; set; }
+    
     private string newNoteType = "Text";
     private string searchText = "";
     private string subjectFilter = "";
@@ -187,4 +205,11 @@
 
         await OnNoteCreated.InvokeAsync(note);
     }
+
+    private async Task ToggleNotesPanel()
+    {
+        await OnToggleNotesPanel.InvokeAsync();
+    }
+
+
 }

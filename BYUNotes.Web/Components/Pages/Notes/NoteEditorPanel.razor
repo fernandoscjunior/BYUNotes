@@ -9,9 +9,12 @@
     @if (SelectedNote is not null)
     {
         <div class="border rounded p-3 mb-3">
-            <h5>Organize note</h5>
-
-            <div class="row g-2 align-items-end mb-3">
+            <div class="d-flex justify-content-between align-items-top" @onclick="ToggleSubjectPanel">
+                <h5>Organize note</h5>
+                <i class="bi @( isSubjectExpanded ? "bi-chevron-up" : "bi-chevron-down")"></i>
+            </div>
+            <div class="@(isSubjectExpanded ? "" : "d-none")">
+            <div class="row g-2 align-items-end mb-3 ">
                 <div class="col">
                     <label class="form-label" for="noteSubject">Class subject</label>
                     <input id="noteSubject"
@@ -86,6 +89,7 @@
                         Create and assign
                     </button>
                 </div>
+            </div>
             </div>
 
             @if (!string.IsNullOrWhiteSpace(organizationError))
@@ -204,7 +208,8 @@
                 @key="textNote.Id"
                 SelectedNote="@textNote"
                 OnDelete="DeleteNoteAsync"
-                FocusField="@FocusField" />
+                FocusField="@FocusField"
+                OnNoteUpdated="NotifyNoteUpdatedAsync" />
         }
 
         <!-- OUTLINE NOTES -->
@@ -214,7 +219,8 @@
                 @key="outlineNote.Id"
                 SelectedNote="@outlineNote"
                 OnDelete="DeleteNoteAsync"
-                FocusField="@FocusField" />
+                FocusField="@FocusField"
+                OnNoteUpdated="NotifyNoteUpdatedAsync" />
         }
 
         <!-- MAPPING NOTES -->
@@ -224,7 +230,8 @@
                 @key="mappingNote.Id"
                 SelectedNote="@mappingNote"
                 OnDelete="DeleteNoteAsync"
-                FocusField="@FocusField" />
+                FocusField="@FocusField"
+                OnNoteUpdated="NotifyNoteUpdatedAsync" />
         }
 
         <!-- CHARTING NOTES -->
@@ -234,7 +241,8 @@
                 @key="chartingNote.Id"
                 SelectedNote="@chartingNote"
                 OnDelete="DeleteNoteAsync"
-                FocusField="@FocusField" />
+                FocusField="@FocusField"
+                OnNoteUpdated="NotifyNoteUpdatedAsync" />
         }
 
         <!-- SENTENCE NOTES -->
@@ -244,7 +252,8 @@
                 @key="sentenceNote.Id"
                 SelectedNote="@sentenceNote"
                 OnDelete="DeleteNoteAsync"
-                FocusField="@FocusField" />
+                FocusField="@FocusField"
+                OnNoteUpdated="NotifyNoteUpdatedAsync" />
         }
         <!-- FLASHCARD NOTES -->
         @if (SelectedNote is FlashcardNote flashcardNote)
@@ -253,7 +262,8 @@
                 @key="flashcardNote.Id"
                 SelectedNote="@flashcardNote"
                 OnDelete="DeleteNoteAsync"
-                FocusField="@FocusField" />
+                FocusField="@FocusField" 
+                OnNoteUpdated="NotifyNoteUpdatedAsync"/>
         }        
     }
     else
@@ -285,7 +295,7 @@
 
     [Parameter]
     public EventCallback<Note> OnNoteDeleted { get; set; }
-
+    bool isSubjectExpanded = true;
     private Guid? previousNoteId;
 
     private string newLabelName = "";
@@ -444,5 +454,10 @@
         {
             isExporting = false;
         }
+    }
+
+    private void ToggleSubjectPanel()
+    {
+        isSubjectExpanded = !isSubjectExpanded;
     }
 }

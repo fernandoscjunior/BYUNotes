@@ -12,13 +12,15 @@
 
 <div class="dashboard-layout">
     <!-- LEFT PANEL: NOTES LIST -->
-    <aside class="dashboard-left-panel">
+    <aside class="dashboard-left-panel  @(isNotesExpanded ? "" : "collapsed")">
         <NotesListPanel
             Notes="notes"
             Labels="labels"
             SelectedNote="selectedNote"
             OnNoteSelected="HandleNoteSelected"
-            OnNoteCreated="HandleNoteCreated" />
+            OnNoteCreated="HandleNoteCreated"
+            IsNotesExpanded="isNotesExpanded"
+            OnToggleNotesPanel="ToggleNotesPanel" />
     </aside>
 
     <!-- RIGHT PANEL: NOTE EDITOR -->
@@ -43,7 +45,7 @@
     private List<Label> labels = new();
     private Note? selectedNote;
     private string? focusField = "Title";
-
+    private bool isNotesExpanded= true;
     protected override async Task OnInitializedAsync()
     {
         notes = await NoteService.LoadNotesAsync();
@@ -79,5 +81,9 @@
     {
         notes.Remove(deletedNote);
         selectedNote = notes.FirstOrDefault();
+    }
+        private void ToggleNotesPanel()
+    {
+        isNotesExpanded = !isNotesExpanded;
     }
 }

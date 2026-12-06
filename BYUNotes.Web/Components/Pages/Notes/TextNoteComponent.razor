@@ -172,6 +172,9 @@
     [Parameter]
     public EventCallback OnDelete { get; set; }
 
+    [Parameter]
+    public EventCallback OnNoteUpdated { get; set; }
+
     private ElementReference titleInput;
     private ElementReference contentInput;
 
@@ -199,6 +202,7 @@
 
             Console.WriteLine($"TEXT NOTE SAVE ERROR: {ex}");
         }
+        await OnNoteUpdated.InvokeAsync();
     }
 
     private void OnNoteChanged()

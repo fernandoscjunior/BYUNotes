@@ -198,6 +198,8 @@
     [Parameter]
     public EventCallback OnDelete { get; set; }
 
+    [Parameter]
+    public EventCallback OnNoteUpdated { get; set; }
     private ElementReference titleInput = new();
     //This is the Flashcard, references the Id  of FlashcardDetails
     private Dictionary<Guid, ElementReference> contentInputs = new();
@@ -237,6 +239,7 @@
             saveStatus = "Error";
             throw;
         }
+        await OnNoteUpdated.InvokeAsync();
     }
 
     private async Task AddDetail()

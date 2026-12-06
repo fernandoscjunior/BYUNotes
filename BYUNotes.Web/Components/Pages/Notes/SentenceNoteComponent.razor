@@ -281,6 +281,9 @@
     [Parameter]
     public string? FocusField { get; set; }
 
+    [Parameter]
+    public EventCallback OnNoteUpdated { get; set; }
+
     private ElementReference titleInput = new();
 
     private Dictionary<Guid, ElementReference> contentInputs = new();
@@ -434,6 +437,7 @@
             Console.WriteLine(
                 $"SENTENCE NOTE SAVE ERROR: {ex}");
         }
+        await OnNoteUpdated.InvokeAsync();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
