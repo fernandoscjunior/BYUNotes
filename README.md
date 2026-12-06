@@ -68,37 +68,38 @@ individuals looking to improve their study habits.
 
 ## Supported Note-Taking Methods
 
-| Method | Description | Recommended Use |
-| --- | --- | --- |
-| Text Notes | Traditional free-form notes. | General notes and quick ideas. |
-| Cornell Notes | Divides information into notes, cues, and summaries. | Lectures and exam preparation. |
-| Outline Notes | Organizes information into hierarchical topics. | Structured lectures and textbooks. |
-| Mind Mapping | Visually connects related ideas and concepts. | Brainstorming and visual learning. |
-| Charting Notes | Organizes information into rows and columns. | Comparing concepts and information. |
-| Sentence Notes | Records individual ideas as separate statements. | Fast-paced lectures and discussions. |
+| Method          | Description                                          | Recommended Use                      |
+| --------------- | ---------------------------------------------------- | ------------------------------------ |
+| Text Notes      | Traditional free-form notes.                         | General notes and quick ideas.       |
+| Cornell Notes   | Divides information into notes, cues, and summaries. | Lectures and exam preparation.       |
+| Outline Notes   | Organizes information into hierarchical topics.      | Structured lectures and textbooks.   |
+| Mind Mapping    | Visually connects related ideas and concepts.        | Brainstorming and visual learning.   |
+| Charting Notes  | Organizes information into rows and columns.         | Comparing concepts and information.  |
+| Sentence Notes  | Records individual ideas as separate statements.     | Fast-paced lectures and discussions. |
+| Flashcard Notes | Create flashcards for individual facts.              | Quiz yourself on information.        |
 
 Detailed instructions and examples are available through
 the application's Help & Instructions page.
 
 ## Technology Stack
 
-| Technology | Purpose |
-| --- | --- |
-| .NET 8 | Application development platform. |
-| C# | Primary programming language. |
-| ASP.NET Core | Web application framework. |
-| Blazor Interactive Server | Interactive web application development. |
-| Razor Components | Reusable user interface components. |
-| HTML5, CSS3, and Bootstrap | Application styling and responsive design. |
-| JavaScript | Browser-side functionality, including mind mapping. |
-| Entity Framework Core 8.0.28 | Database access and migrations. |
-| ASP.NET Core Identity 8.0.28 | Authentication and account management. |
-| SQLite | Persistent relational database. |
-| NuGet and .NET CLI | Dependency and application management. |
-| Git and GitHub | Version control and collaboration. |
-| Trello | Project planning and task management. |
-| Visual Studio Code | Development environment. |
-| Render | Cloud hosting platform. |
+| Technology                   | Purpose                                             |
+| ---------------------------- | --------------------------------------------------- |
+| .NET 8                       | Application development platform.                   |
+| C#                           | Primary programming language.                       |
+| ASP.NET Core                 | Web application framework.                          |
+| Blazor Interactive Server    | Interactive web application development.            |
+| Razor Components             | Reusable user interface components.                 |
+| HTML5, CSS3, and Bootstrap   | Application styling and responsive design.          |
+| JavaScript                   | Browser-side functionality, including mind mapping. |
+| Entity Framework Core 8.0.28 | Database access and migrations.                     |
+| ASP.NET Core Identity 8.0.28 | Authentication and account management.              |
+| SQLite                       | Persistent relational database.                     |
+| NuGet and .NET CLI           | Dependency and application management.              |
+| Git and GitHub               | Version control and collaboration.                  |
+| Trello                       | Project planning and task management.               |
+| Visual Studio Code           | Development environment.                            |
+| Render                       | Cloud hosting platform.                             |
 
 ## Application Architecture
 
@@ -119,10 +120,10 @@ flowchart TD
 
 ### Application Services
 
-| Service | Responsibility |
-| --- | --- |
-| NoteService | Note management and related operations. |
-| ExportNoteService | Note export functionality. |
+| Service            | Responsibility                                |
+| ------------------ | --------------------------------------------- |
+| NoteService        | Note management and related operations.       |
+| ExportNoteService  | Note export functionality.                    |
 | CurrentUserService | Current user information and account context. |
 
 The application uses `NotesDbContext` and a database context
@@ -290,13 +291,13 @@ verification of the integrated application.
 
 ## Team Contributions
 
-| Team Member | Primary Contributions |
-| --- | --- |
-| Merari Flores | Trello board creation, project organization, initial login and registration forms, input validation, dashboard bug correction, Help & Instructions page, navigation integration, testing, and documentation. |
-| Stacy Ann M. Yarrington | Authentication, authorization, ASP.NET Core Identity integration, database integration, account management, and note focus functionality. |
-| Thomas Jordan Garcia | Note-taking methods, note editor functionality, formatting, visual presentation, and instructional features. |
-| Fernando da Silva Costa Junior | Original project concept, application design, layout, navigation, and dashboard component refactoring. |
-| Dany Josue Jimenez Gonzalez | Note organization by subjects and labels, searching, and filtering. |
+| Team Member                    | Primary Contributions                                                                                                                                                                                        |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Merari Flores                  | Trello board creation, project organization, initial login and registration forms, input validation, dashboard bug correction, Help & Instructions page, navigation integration, testing, and documentation. |
+| Stacy Ann M. Yarrington        | Authentication, authorization, ASP.NET Core Identity integration, database integration, account management, and note focus functionality.                                                                    |
+| Thomas Jordan Garcia           | Note-taking methods, note editor functionality, formatting, visual presentation, and instructional features.                                                                                                 |
+| Fernando da Silva Costa Junior | Original project concept, application design, layout, navigation, and dashboard component refactoring.                                                                                                       |
+| Dany Josue Jimenez Gonzalez    | Note organization by subjects and labels, searching, and filtering.                                                                                                                                          |
 
 The team used Trello to organize requirements, assign tasks,
 and track progress. GitHub branches and pull requests were

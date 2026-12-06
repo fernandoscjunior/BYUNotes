@@ -1,0 +1,332 @@
+    @using System.Linq
+    @using BYUNotes.Web.Models
+    @using BYUNotes.Web.Services
+
+    @inject NoteService NoteService
+    @inject ExportNoteService ExportNoteService
+    @inject IJSRuntime JS
+
+    <div class="d-flex justify-content-between align-items-center">
+        <h3 class="mb-0">Flashcard Note Editor</h3>
+
+        <div class="d-flex align-items-center gap-3">
+
+            @if (saveStatus == "Saved")
+            {
+                <span class="text-success">
+                    <i class="bi bi-check-circle"></i> Saved
+                </span>
+            }
+            else if (saveStatus == "Saving")
+            {
+                <span class="text-muted">
+                    <span class="spinner-border spinner-border-sm"></span>
+                    Saving...
+                </span>
+            }
+            else if (saveStatus == "Error")
+            {
+                <span class="text-danger">
+                    <i class="bi bi-exclamation-circle"></i> Save failed
+                </span>
+            }
+            else
+            {
+                <span class="text-muted">
+                    <i class="bi bi-pencil"></i> Unsaved changes
+                </span>
+            }
+
+            <button type="button"
+                    class="btn btn-outline-danger btn-sm"
+                    @onclick="() => OnDelete.InvokeAsync()">
+                <i class="bi bi-trash"></i> Delete
+            </button>
+
+        </div>
+    </div>
+
+    <hr />
+
+    @if (selectedNote is not null)
+    {
+        <label class="form-label">Title</label>
+
+        <input class="form-control mb-3"
+            @ref="titleInput"
+            @bind="selectedNote.Title"
+            @bind:event="oninput"
+            @bind:after="OnNoteChanged"
+            @onblur="SaveNoteAsync" />
+
+        <div class="row g-3 mb-3">
+            <div class="col-lg-12">
+                <div class="card h-100">
+
+                    <div class="card-header">
+                        <strong>Edit Flashcard Notes</strong>
+                    </div>
+
+                    <div class="card-body">
+
+                        <p class="text-muted small">
+                            Add key concepts on the front and details on the back for practice learning new concepts
+                        </p>
+
+                        @if (selectedNote.Flashcards.Count == 0)
+                        {
+                            <p class="text-muted">
+                                Click Add Flashcard to create your Flashcards.
+                            </p>
+                        }
+
+                        @foreach (var flashcard in selectedNote.Flashcards.OrderBy(n => n.FlashcardSequence))
+                        {
+                            <div class="border rounded p-3 mb-3"
+                                @key="flashcard.Id">
+                                <div class="row g-3">
+                                    <div class="col-4">
+                                        <label class="form-label">
+                                            <strong>Front</strong>
+                                        </label>
+
+                                        <textarea class="form-control mb-3"
+                                                rows="5"
+                                                placeholder="Enter the front of the card..."
+                                                @bind="flashcard.Front"
+                                                @ref="contentInputs[flashcard.Id]"
+                                                @bind:event="oninput"
+                                                @bind:after="OnNoteChanged"
+                                                @onblur="SaveNoteAsync"></textarea>
+                                    </div>
+                                    <div class="col">
+                                        <label class="form-label">
+                                            <strong>Back</strong>
+                                        </label>
+
+                                        <textarea class="form-control mb-2"
+                                                rows="5"
+                                                placeholder="Enter the back of the card..."
+                                                @bind="flashcard.Back"
+                                                @bind:event="oninput"
+                                                @bind:after="OnNoteChanged"
+                                                @onblur="SaveNoteAsync"></textarea>
+                                    </div>
+                                    <div class="col-auto">
+                                        <button type="button"
+                                                    class="btn btn-outline-danger btn-sm"
+                                                    @onclick="() => RemoveDetail(flashcard)">
+                                                <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>                                    
+                            </div>
+                        }
+
+                        <button type="button"
+                                class="btn btn-outline-success btn-sm mb-3"
+                                @onclick="AddDetail">
+                            <i class="bi bi-plus-lg"></i> Add Flashcard
+                        </button>
+
+                        <button type="button"
+                                class="btn btn-outline-success btn-sm mb-3"
+                                @onclick="OpenModal">
+                            <i class="bi bi-eye"></i> View Flashcards
+                        </button>                    
+                        
+                    </div>
+
+                @if (showModal)
+                {
+                    <div class="modal show d-block">
+                        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable flashcard-modal">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5>@selectedNote.Title</h5>
+                                </div>
+
+                                <div class = "modal-body">
+                                    <div class="d-flex justify-content-center align-items-center">
+                                    @if (selectedNote.Flashcards.Count == 0)
+                                    {
+                                        <p>No flashcards yet</p>
+                                    }
+                                    else
+                                    {
+                
+                                        if (showBack)
+                                        {
+                                            <p>@selectedNote.Flashcards[currFlashcardIndex].Back</p>
+                                        }
+                                        else
+                                        {
+                                            <p>@selectedNote.Flashcards[currFlashcardIndex].Front</p>
+                                        }
+                                    }
+                                    </div>
+                                </div>
+
+                                <div class ="modal-footer">
+                                    <button @onclick="FlipCard">Flip card</button>
+                                    <button @onclick="NextCard">Next card</button>
+                                    <button @onclick="CloseModal">Close</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-backdrop show" style="opacity: 0.75;"></div>    
+                }
+            </div>
+            </div>
+
+        </div>
+        
+        <p class="text-muted small">
+            Last edited:
+            @selectedNote.LastEdited.ToString("MMM dd, yyyy h:mm tt")
+        </p>        
+    }
+
+@code {
+    [Parameter]
+    public FlashcardNote selectedNote { get; set; } = null!;
+
+    [Parameter]
+    public string? FocusField { get; set; }
+
+    [Parameter]
+    public EventCallback OnDelete { get; set; }
+
+    private ElementReference titleInput = new();
+    //This is the Flashcard, references the Id  of FlashcardDetails
+    private Dictionary<Guid, ElementReference> contentInputs = new();
+
+    private Guid newFlashcardKey = Guid.Empty;
+    private string saveStatus = "Saved";
+
+    private bool showModal = false;
+    private bool showBack = false;
+    private int currFlashcardIndex = 0;
+    private void OpenModal()
+    {
+        currFlashcardIndex = 0;
+        showModal = true;
+    }
+    private void CloseModal()
+    {
+        showModal = false;
+    }
+    private async Task SaveNoteAsync()
+    {
+        if (selectedNote is null)
+            return;
+
+        saveStatus = "Saving";
+
+        try
+        {
+            selectedNote.LastEdited = DateTime.Now;
+
+            await NoteService.SaveNoteAsync(selectedNote);
+
+            saveStatus = "Saved";
+        }
+        catch
+        {
+            saveStatus = "Error";
+            throw;
+        }
+    }
+
+    private async Task AddDetail()
+    {
+        var newDetail = new FlashcardDetail
+            {
+                FlashcardSequence = selectedNote.Flashcards
+                    .Select(c => c.FlashcardSequence)
+                    .DefaultIfEmpty(0)
+                    .Max() + 1
+            };
+        newFlashcardKey = newDetail.Id;
+        selectedNote.Flashcards.Add(newDetail);
+
+
+        await SaveNoteAsync();
+    }
+
+    private void OnNoteChanged()
+    {
+        saveStatus = "Unsaved";
+    }
+
+    private async Task RemoveDetail(FlashcardDetail flashcard)
+    {
+        selectedNote.Flashcards.Remove(flashcard);
+
+        //Select the previous note
+        var prevFlashcardSequence = flashcard.FlashcardSequence - 1;
+        var selectedFlashcard = selectedNote.Flashcards
+        .Where(c => c.FlashcardSequence == prevFlashcardSequence).FirstOrDefault();
+        if (selectedFlashcard != null)
+        {
+            await contentInputs[selectedFlashcard.Id].FocusAsync();
+        }
+        else
+        {
+            await titleInput.FocusAsync();
+        }
+
+        contentInputs.Remove(flashcard.Id);
+        await SaveNoteAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        //This is for adding a new row
+        if (newFlashcardKey != Guid.Empty)
+        {
+            await contentInputs[newFlashcardKey].FocusAsync();
+            newFlashcardKey = Guid.Empty;
+        }     
+        if (!firstRender)
+            return;       
+        if (FocusField == "Title")
+        {
+            await JS.InvokeVoidAsync("selectText", titleInput);
+        }
+        if (FocusField == "Content")
+        {
+            if (selectedNote.Flashcards.Count > 0)
+            {    
+                var firstFlashcard = selectedNote.Flashcards
+                .OrderBy(x => x.FlashcardSequence)
+                .First();
+
+                await contentInputs[firstFlashcard.Id].FocusAsync();
+            }
+            else 
+                await titleInput.FocusAsync();
+        }      
+        FocusField = null; 
+    }          
+
+
+    private void FlipCard()
+    {
+        showBack = !showBack;
+    }
+
+    private void NextCard()
+    {
+        showBack = false;
+        if (currFlashcardIndex >= selectedNote.Flashcards.Count - 1) //cnt 3, index 2, 
+        {
+            currFlashcardIndex = 0;    
+        }
+        else
+        {
+            currFlashcardIndex++;    
+        }    
+    }
+}

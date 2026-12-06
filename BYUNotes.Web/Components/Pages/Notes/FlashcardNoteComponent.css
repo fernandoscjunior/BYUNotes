@@ -1,0 +1,11 @@
+.flashcard-modal {
+  max-width: min(500px, 90vw, 85vh);
+}
+
+.flashcard-modal .modal-content {
+  aspect-ratio: 1 / 1;
+}
+
+.flashcard-modal .modal-body {
+  overflow-y: auto;
+}
