@@ -1,0 +1,472 @@
+﻿@using System.Linq
+@using System.Text.Json
+@using BYUNotes.Web.Models
+@using BYUNotes.Web.Services
+@inject NoteService NoteService
+@inject IJSRuntime JS
+
+<div class="d-flex justify-content-between align-items-center">
+    <h3 class="mb-0">Boxing Note Editor</h3>
+
+    <div class="d-flex align-items-center gap-3">
+        <span class="@(saveStatus == "Saved" ? "text-success" : "text-muted")">
+            @saveStatus
+        </span>
+
+        <button type="button"
+                class="border-0 bg-transparent text-danger"
+                title="Delete note"
+                @onclick="() => OnDelete.InvokeAsync()">
+            <i class="bi bi-trash"></i>
+        </button>
+    </div>
+</div>
+
+<hr />
+
+@if (SelectedNote is not null)
+{
+    <label class="form-label">Title</label>
+
+    <input class="form-control mb-3"
+           @ref="titleInput"
+           @bind="SelectedNote.Title"
+           @bind:event="oninput"
+           @bind:after="OnNoteChanged"
+           @onblur="SaveNoteAsync" />
+
+    <div class="alert alert-light border mb-4">
+        <h6>
+            <i class="bi bi-info-circle"></i>
+            Boxing Method
+        </h6>
+
+        <p class="mb-0 text-muted">
+            Organize related ideas into individual boxes.
+            Customize each box with a title, content, and color.
+        </p>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">Your Boxes</h5>
+
+        <button type="button"
+                class="btn btn-primary btn-sm"
+                @onclick="AddBoxAsync">
+            <i class="bi bi-plus-lg"></i>
+            Add Box
+        </button>
+    </div>
+
+    @if (loadFailed)
+    {
+        <div class="alert alert-danger">
+            Unable to load the saved boxes. Editing is disabled
+            to protect your existing notes.
+        </div>
+    }
+    else
+    {
+        <div class="row g-3 mb-4">
+
+            @for (int i = 0; i < boxes.Count; i++)
+            {
+                var index = i;
+                var box = boxes[index];
+
+                <div class="col-12 col-xl-6" @key="box.Id">
+
+                    <div class="border rounded-3 p-3 h-100"
+                         style="background-color: @box.Color;">
+
+                        <div class="d-flex align-items-center gap-2 mb-3">
+
+                            <input class="form-control fw-bold"
+                                   placeholder="Box title..."
+                                   @bind="box.Title"
+                                   @bind:event="oninput"
+                                   @bind:after="OnNoteChanged"
+                                   @onblur="SaveNoteAsync" />
+
+                            <button type="button"
+                                    class="btn btn-outline-danger btn-sm"
+                                    title="Delete box"
+                                    @onclick="() => DeleteBoxAsync(box.Id)">
+                                <i class="bi bi-trash"></i>
+                            </button>
+
+                        </div>
+
+                        <textarea class="form-control mb-3"
+                                  rows="5"
+                                  placeholder="Write your notes here..."
+                                  @bind="box.Content"
+                                  @bind:event="oninput"
+                                  @bind:after="OnNoteChanged"
+                                  @onblur="SaveNoteAsync"></textarea>
+
+                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+
+                            <div class="d-flex align-items-center gap-2">
+
+                                @foreach (var color in colors)
+                                {
+                                    <button type="button"
+                                            class="rounded-circle border"
+                                            title="@color"
+                                            aria-label="@($"Set box color to {color}")"
+                                            style="width: 24px; height: 24px; background-color: @color;"
+                                            @onclick="() => ChangeColorAsync(box, color)">
+                                    </button>
+                                }
+
+                            </div>
+
+                            <div class="d-flex gap-1">
+
+                                <button type="button"
+                                        class="btn btn-outline-secondary btn-sm"
+                                        title="Move box earlier"
+                                        disabled="@(index == 0)"
+                                        @onclick="() => MoveBoxAsync(index, -1)">
+                                    <i class="bi bi-chevron-left"></i>
+                                </button>
+
+                                <button type="button"
+                                        class="btn btn-outline-secondary btn-sm"
+                                        title="Move box later"
+                                        disabled="@(index == boxes.Count - 1)"
+                                        @onclick="() => MoveBoxAsync(index, 1)">
+                                    <i class="bi bi-chevron-right"></i>
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+            <div class="col-12 col-xl-6">
+
+                <button type="button"
+                        class="btn btn-outline-secondary w-100 rounded-3"
+                        style="min-height: 220px; border-style: dashed;"
+                        @onclick="AddBoxAsync">
+
+                    <i class="bi bi-plus-lg fs-3"></i>
+
+                    <div class="mt-2">Add New Box</div>
+
+                </button>
+
+            </div>
+
+        </div>
+    }
+
+    <hr />
+
+    <div class="d-flex justify-content-between flex-wrap text-muted small">
+        <span>@boxes.Count boxes</span>
+
+        <span>
+            Last edited:
+            @SelectedNote.LastEdited.ToString("MMM dd, yyyy h:mm tt")
+        </span>
+    </div>
+
+    @* Hidden preview for PNG, PDF and HTML exports *@
+
+    <div aria-hidden="true"
+         style="position: fixed; left: -10000px; top: 0; pointer-events: none;">
+
+        <div id="note-export-preview"
+             style="width: 800px; min-height: 400px; padding: 40px;
+                    box-sizing: border-box; background: #ffffff;
+                    color: #212529; font-family: Arial, sans-serif;">
+
+            <div style="font-size: 13px; color: #64748b;
+                        font-weight: bold; margin-bottom: 15px;">
+                BYUNOTES | BOXING NOTES
+            </div>
+
+            <h1 style="color: #172554; overflow-wrap: anywhere;">
+                @(string.IsNullOrWhiteSpace(SelectedNote.Title)
+                    ? "Untitled Note"
+                    : SelectedNote.Title)
+            </h1>
+
+            <p style="color: #64748b; font-size: 13px;">
+                Last edited:
+                @SelectedNote.LastEdited.ToString("MMMM dd, yyyy h:mm tt")
+            </p>
+
+            <hr />
+
+            <div style="display: grid;
+                        grid-template-columns: repeat(2, minmax(0, 1fr));
+                        gap: 16px;">
+
+                @foreach (var box in boxes)
+                {
+                    <div style="background-color: @box.Color;
+                                border: 1px solid #cbd5e1;
+                                border-radius: 10px;
+                                padding: 18px;
+                                overflow-wrap: anywhere;">
+
+                        <h3 style="font-size: 18px; color: #172554;">
+                            @box.Title
+                        </h3>
+
+                        <hr />
+
+                        <div style="white-space: pre-wrap; line-height: 1.6;">
+                            @box.Content
+                        </div>
+
+                    </div>
+                }
+
+            </div>
+
+            <div style="margin-top: 30px; padding-top: 15px;
+                        border-top: 1px solid #e2e8f0;
+                        text-align: center; color: #64748b;
+                        font-size: 12px;">
+                Exported from BYUNotes
+            </div>
+
+        </div>
+
+    </div>
+}
+
+@code {
+    [Parameter]
+    public BoxingNote SelectedNote { get; set; } = null!;
+
+    [Parameter]
+    public EventCallback OnDelete { get; set; }
+
+    [Parameter]
+    public string? FocusField { get; set; }
+
+    private ElementReference titleInput;
+
+    private BoxingNote? loadedNote;
+
+    private List<NoteBox> boxes = new();
+
+    private string saveStatus = "Saved";
+
+    private bool loadFailed;
+
+    private bool isSaving;
+
+    private bool saveRequested;
+
+    private readonly string[] colors =
+    {
+        "#eaf2ff",
+        "#edf7ee",
+        "#fff5db",
+        "#f3e8ff",
+        "#ffe8e8",
+        "#ffffff"
+    };
+
+    protected override void OnParametersSet()
+    {
+        if (SelectedNote is null ||
+            ReferenceEquals(loadedNote, SelectedNote))
+        {
+            return;
+        }
+
+        loadedNote = SelectedNote;
+        loadFailed = false;
+
+        try
+        {
+            boxes = JsonSerializer.Deserialize<List<NoteBox>>(
+                string.IsNullOrWhiteSpace(SelectedNote.BoxesJson)
+                    ? "[]"
+                    : SelectedNote.BoxesJson
+            ) ?? new List<NoteBox>();
+
+            boxes = boxes.OrderBy(box => box.Order).ToList();
+
+            var usedIds = new HashSet<Guid>();
+
+            foreach (var box in boxes)
+            {
+                while (box.Id == Guid.Empty || !usedIds.Add(box.Id))
+                {
+                    box.Id = Guid.NewGuid();
+                }
+
+                box.Title ??= "";
+                box.Content ??= "";
+
+                if (!colors.Contains(box.Color))
+                {
+                    box.Color = colors[0];
+                }
+            }
+
+            saveStatus = "Saved";
+        }
+        catch (JsonException ex)
+        {
+            boxes = new List<NoteBox>();
+            loadFailed = true;
+            saveStatus = "Load error";
+
+            Console.WriteLine($"BOXING NOTE LOAD ERROR: {ex}");
+        }
+    }
+
+    private void SyncBoxes()
+    {
+        for (int i = 0; i < boxes.Count; i++)
+        {
+            boxes[i].Order = i;
+        }
+
+        SelectedNote.BoxesJson = JsonSerializer.Serialize(boxes);
+    }
+
+    private void OnNoteChanged()
+    {
+        if (loadFailed)
+            return;
+
+        SyncBoxes();
+        saveStatus = "Unsaved";
+    }
+
+    private async Task AddBoxAsync()
+    {
+        if (loadFailed)
+            return;
+
+        boxes.Add(new NoteBox
+        {
+            Title = "",
+            Content = "",
+            Color = colors[boxes.Count % colors.Length],
+            Order = boxes.Count
+        });
+
+        OnNoteChanged();
+        await SaveNoteAsync();
+    }
+
+    private async Task DeleteBoxAsync(Guid boxId)
+    {
+        boxes.RemoveAll(box => box.Id == boxId);
+
+        OnNoteChanged();
+        await SaveNoteAsync();
+    }
+
+    private async Task ChangeColorAsync(NoteBox box, string color)
+    {
+        box.Color = color;
+
+        OnNoteChanged();
+        await SaveNoteAsync();
+    }
+
+    private async Task MoveBoxAsync(int index, int direction)
+    {
+        int newIndex = index + direction;
+
+        if (index < 0 || index >= boxes.Count ||
+            newIndex < 0 || newIndex >= boxes.Count)
+        {
+            return;
+        }
+
+        var box = boxes[index];
+
+        boxes.RemoveAt(index);
+        boxes.Insert(newIndex, box);
+
+        OnNoteChanged();
+        await SaveNoteAsync();
+    }
+
+    private async Task SaveNoteAsync()
+    {
+        if (SelectedNote is null || loadFailed)
+            return;
+
+        if (isSaving)
+        {
+            saveRequested = true;
+            return;
+        }
+
+        if (saveStatus == "Saved")
+            return;
+
+        var note = SelectedNote;
+        isSaving = true;
+
+        try
+        {
+            do
+            {
+                saveRequested = false;
+                saveStatus = "Saving";
+
+                SyncBoxes();
+
+                note.LastEdited = DateTime.Now;
+
+                await NoteService.SaveNoteAsync(note);
+
+                if (!ReferenceEquals(note, SelectedNote))
+                    return;
+
+                if (saveStatus == "Unsaved")
+                    saveRequested = true;
+
+            } while (saveRequested);
+
+            saveStatus = "Saved";
+        }
+        catch (Exception ex)
+        {
+            saveStatus = "Error";
+
+            Console.WriteLine($"BOXING NOTE SAVE ERROR: {ex}");
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        if (FocusField == "Title")
+        {
+            await JS.InvokeVoidAsync("selectText", titleInput);
+        }
+        else if (FocusField == "Content")
+        {
+            await titleInput.FocusAsync();
+        }
+
+        FocusField = null;
+    }
+}
