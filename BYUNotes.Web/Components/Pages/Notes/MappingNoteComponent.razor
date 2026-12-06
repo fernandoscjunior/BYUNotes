@@ -633,6 +633,9 @@
     [Parameter]
     public string? FocusField { get; set; }
 
+    [Parameter]
+    public EventCallback OnNoteUpdated { get; set; }
+
     private ElementReference titleInput = new();
 
     private ElementReference contentInput = new();
@@ -1001,6 +1004,7 @@ public async Task SaveNodePosition(
         {
             saveStatus = "Save failed";
         }
+        await OnNoteUpdated.InvokeAsync();
     }
 
     public async ValueTask DisposeAsync()

@@ -310,6 +310,9 @@
     [Parameter]
     public string? FocusField { get; set; }    
 
+    [Parameter]
+    public EventCallback OnNoteUpdated { get; set; }
+
     int currentRowId = -1;
     int currentColumnId = -1;
     int newRowId = -1;
@@ -530,6 +533,7 @@
             Console.WriteLine(
                 $"CHARTING NOTE SAVE ERROR: {ex}");
         }
+        await OnNoteUpdated.InvokeAsync();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -553,7 +557,8 @@
 
             var columnIndex = newColumnId;
             var rowIndex = currentRowId;
-            if (columnIndex >= 0 && columnIndex < columns.Count)
+            if (columnIndex >= 0 && columnIndex < columns.Count &&
+    rowIndex >= 0 && rowIndex < rows.Count)
             {
                 var key = $"{rows[rowIndex].Id}~{columnIndex}";
 
