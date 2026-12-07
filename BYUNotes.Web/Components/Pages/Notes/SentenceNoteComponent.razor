@@ -281,6 +281,9 @@
     [Parameter]
     public string? FocusField { get; set; }
 
+    [Parameter]
+    public EventCallback OnNoteUpdated { get; set; }
+
     private ElementReference titleInput = new();
 
     private Dictionary<Guid, ElementReference> contentInputs = new();
@@ -355,7 +358,7 @@
     {
         var newSentence = new SentenceEntry();
         newSentenceKey = newSentence.Id;
-        sentences.Add(newSentence);        
+        sentences.Add(newSentence);
         OnNoteChanged();
 
         await SaveNoteAsync();
@@ -434,6 +437,7 @@
             Console.WriteLine(
                 $"SENTENCE NOTE SAVE ERROR: {ex}");
         }
+        await OnNoteUpdated.InvokeAsync();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -443,9 +447,9 @@
         {
             await contentInputs[newSentenceKey].FocusAsync();
             newSentenceKey = Guid.Empty;
-        }     
+        }
         if (!firstRender)
-            return;       
+            return;
         if (FocusField == "Title")
         {
             await JS.InvokeVoidAsync("selectText", titleInput);
@@ -453,15 +457,15 @@
         if (FocusField == "Content")
         {
             if (sentences.Count > 0)
-            {    
+            {
                 var firstSentence = sentences[0];
 
                 await contentInputs[firstSentence.Id].FocusAsync();
             }
-            else 
+            else
                 await titleInput.FocusAsync();
-        }      
-        FocusField = null;  
+        }
+        FocusField = null;
 
-    }         
+    }
 }

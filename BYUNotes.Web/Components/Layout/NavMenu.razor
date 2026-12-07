@@ -1,64 +1,65 @@
-
 @implements IDisposable
 @inject NavigationManager NavigationManager
 
-<div class="top-row ps-3 navbar navbar-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="">BYUNotes.Web</a>
+<nav class="top-nav" aria-label="Main navigation">
+    <div class="top-nav-container">
+        <a class="navbar-brand" href="" onclick="const toggler = this.nextElementSibling; if (toggler) toggler.checked = false;">BYUNotes.Web</a>
+
+        <input type="checkbox" title="Navigation menu" aria-label="Toggle navigation menu" class="navbar-toggler" />
+
+        <div class="nav-menu" onclick="if (event.target.closest('a')) { const toggler = this.previousElementSibling; if (toggler) toggler.checked = false; }">
+            <div class="nav-links">
+                <div class="nav-item">
+                    <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
+                        <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
+                    </NavLink>
+                </div>
+
+                <div class="nav-item">
+                    <NavLink class="nav-link" href="help" Match="NavLinkMatch.All">
+                        Help &amp; Instructions
+                    </NavLink>
+                </div>
+            </div>
+
+            <div class="nav-auth">
+                <AuthorizeView>
+                    <Authorized>
+                        <div class="nav-item">
+                            <NavLink class="nav-link" href="Account/Manage">
+                                @context.User.Identity?.Name
+                            </NavLink>
+                        </div>
+
+                        <div class="nav-item">
+                            <form action="Account/Logout" method="post">
+                                <AntiforgeryToken />
+                                <input type="hidden" name="ReturnUrl" value="@currentUrl" />
+                                <button type="submit" class="nav-link">
+                                    Logout
+                                </button>
+                            </form>
+                        </div>
+                    </Authorized>
+
+                    <NotAuthorized>
+                        <div class="nav-item">
+                            <NavLink class="nav-link" href="Account/Register">
+                                Register
+                            </NavLink>
+                        </div>
+
+                        <div class="nav-item">
+                            <NavLink class="nav-link" href="Account/Login">
+                                Login
+                            </NavLink>
+                        </div>
+                    </NotAuthorized>
+                </AuthorizeView>
+            </div>
+        </div>
     </div>
-</div>
-
-<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
-
-<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
-    <nav class="flex-column">
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
-            </NavLink>
-        </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="help" Match="NavLinkMatch.All">
-                Help &amp; Instructions
-            </NavLink>
-        </div>
-
-        <AuthorizeView>
-            <Authorized>
-                <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="Account/Manage">
-                        @context.User.Identity?.Name
-                    </NavLink>
-                </div>
-
-                <div class="nav-item px-3">
-                    <form action="Account/Logout" method="post">
-                        <AntiforgeryToken />
-                        <input type="hidden" name="ReturnUrl" value="@currentUrl" />
-                        <button type="submit" class="nav-link">
-                            Logout
-                        </button>
-                    </form>
-                </div>
-            </Authorized>
-
-            <NotAuthorized>
-                <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="Account/Register">
-                        Register
-                    </NavLink>
-                </div>
-
-                <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="Account/Login">
-                        Login
-                    </NavLink>
-                </div>
-            </NotAuthorized>
-        </AuthorizeView>
-    </nav>
-</div>
+</nav>
 
 @code {
     private string? currentUrl;

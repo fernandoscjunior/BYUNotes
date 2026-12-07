@@ -1,4 +1,4 @@
-﻿
+
 using System.Linq;
 using System.Text;
 using System.Text.Json;
@@ -341,36 +341,54 @@ public class ExportNoteService(
         }
 
         else if (note is SentenceNote sentenceNote)
-{
-    var sentences = JsonSerializer.Deserialize<List<SentenceEntry>>(
-        string.IsNullOrWhiteSpace(sentenceNote.SentencesJson)
-            ? "[]"
-            : sentenceNote.SentencesJson
-    ) ?? new List<SentenceEntry>();
-
-    if (sentences.Count == 0)
-    {
-        builder.AppendLine("No sentences recorded.");
-    }
-    else
-    {
-        for (int i = 0; i < sentences.Count; i++)
         {
-            builder.AppendLine(
-                $"{i + 1}. {sentences[i].Content}"
-            );
+            var sentences = JsonSerializer.Deserialize<List<SentenceEntry>>(
+                string.IsNullOrWhiteSpace(sentenceNote.SentencesJson)
+                    ? "[]"
+                    : sentenceNote.SentencesJson
+            ) ?? new List<SentenceEntry>();
+
+            if (sentences.Count == 0)
+            {
+                builder.AppendLine("No sentences recorded.");
+            }
+            else
+            {
+                for (int i = 0; i < sentences.Count; i++)
+                {
+                    builder.AppendLine(
+                        $"{i + 1}. {sentences[i].Content}"
+                    );
+
+                    builder.AppendLine();
+                }
+            }
 
             builder.AppendLine();
+
+            builder.AppendLine(markdown
+                ? $"**Total sentences:** {sentences.Count}"
+                : $"Total sentences: {sentences.Count}");
         }
-    }
+        // FLASHCARD NOTES
+        else if (note is FlashcardNote flashcardNote)
+        {
+            foreach (var flashcard in flashcardNote.Flashcards
+                .OrderBy(c => c.FlashcardSequence))
+            {
+                builder.AppendLine(markdown
+                    ? $"## {flashcard.Front}"
+                    : $"Front: {flashcard.Front}");
 
-    builder.AppendLine();
+                builder.AppendLine();
 
-    builder.AppendLine(markdown
-        ? $"**Total sentences:** {sentences.Count}"
-        : $"Total sentences: {sentences.Count}");
-}
+                builder.AppendLine(markdown
+                    ? flashcard.Back
+                    : $"Back: {flashcard.Back}");
 
+                builder.AppendLine();
+            }
+        }
         var content = builder.ToString();
 
         var contentType = markdown

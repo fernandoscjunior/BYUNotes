@@ -108,6 +108,33 @@ namespace BYUNotes.Web.Migrations
                     b.ToTable("CornellNoteDetail");
                 });
 
+            modelBuilder.Entity("BYUNotes.Web.Models.FlashcardDetail", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Back")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("FlashcardNoteId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("FlashcardSequence")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Front")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FlashcardNoteId");
+
+                    b.ToTable("FlashcardDetail");
+                });
+
             modelBuilder.Entity("BYUNotes.Web.Models.Label", b =>
                 {
                     b.Property<Guid>("Id")
@@ -350,6 +377,13 @@ namespace BYUNotes.Web.Migrations
                     b.HasDiscriminator().HasValue("CornellNote");
                 });
 
+            modelBuilder.Entity("BYUNotes.Web.Models.FlashcardNote", b =>
+                {
+                    b.HasBaseType("BYUNotes.Web.Models.Note");
+
+                    b.HasDiscriminator().HasValue("FlashcardNote");
+                });
+
             modelBuilder.Entity("BYUNotes.Web.Models.MappingNote", b =>
                 {
                     b.HasBaseType("BYUNotes.Web.Models.Note");
@@ -407,6 +441,13 @@ namespace BYUNotes.Web.Migrations
                     b.HasOne("BYUNotes.Web.Models.CornellNote", null)
                         .WithMany("Cues")
                         .HasForeignKey("CornellNoteId");
+                });
+
+            modelBuilder.Entity("BYUNotes.Web.Models.FlashcardDetail", b =>
+                {
+                    b.HasOne("BYUNotes.Web.Models.FlashcardNote", null)
+                        .WithMany("Flashcards")
+                        .HasForeignKey("FlashcardNoteId");
                 });
 
             modelBuilder.Entity("BYUNotes.Web.Models.Label", b =>
@@ -521,6 +562,11 @@ namespace BYUNotes.Web.Migrations
             modelBuilder.Entity("BYUNotes.Web.Models.CornellNote", b =>
                 {
                     b.Navigation("Cues");
+                });
+
+            modelBuilder.Entity("BYUNotes.Web.Models.FlashcardNote", b =>
+                {
+                    b.Navigation("Flashcards");
                 });
 #pragma warning restore 612, 618
         }

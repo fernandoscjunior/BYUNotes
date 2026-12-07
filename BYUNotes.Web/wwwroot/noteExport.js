@@ -52,18 +52,42 @@ window.noteExport = {
         clone.style.overflow = "visible";
         clone.style.backgroundColor = "#ffffff";
 
+
         // HTML EXPORT
         if (format === "html") {
 
+            // Reset hidden preview positioning.
+            clone.style.position = "static";
+            clone.style.inset = "auto";
+            clone.style.left = "auto";
+            clone.style.right = "auto";
+            clone.style.top = "auto";
+            clone.style.bottom = "auto";
+            clone.style.transform = "none";
+            clone.style.visibility = "visible";
+            clone.style.opacity = "1";
+            clone.style.display = "block";
+            clone.style.zIndex = "auto";
+            clone.style.clip = "auto";
+            clone.style.clipPath = "none";
+            clone.style.margin = "0 auto";
+            clone.style.height = "auto";
+            clone.style.maxHeight = "none";
+            clone.style.overflow = "visible";
+
+            // Create the HTML document.
             const doc = document.implementation
                 .createHTMLDocument(fileName);
 
+            // Define the character encoding.
             const charset = doc.createElement("meta");
             charset.setAttribute("charset", "utf-8");
             doc.head.prepend(charset);
 
             doc.body.style.margin = "30px";
             doc.body.style.background = "#ffffff";
+            doc.body.style.color = "#1f2937";
+            doc.body.style.fontFamily = "Arial, sans-serif";
 
             doc.body.appendChild(clone);
 
@@ -78,6 +102,8 @@ window.noteExport = {
 
             return;
         }
+
+
 
         // Verify image rendering library.
         if (typeof html2canvas === "undefined") {
@@ -320,4 +346,3 @@ window.noteExport = {
         );
     }
 };
-

@@ -308,7 +308,7 @@
 
     </div>
 
-    
+
     <p class="text-muted small">
         Last edited:
         @selectedNote.LastEdited.ToString("MMM dd, yyyy h:mm tt")
@@ -502,7 +502,8 @@
 
     [Parameter]
     public EventCallback OnDelete { get; set; }
-
+    [Parameter]
+    public EventCallback OnNoteUpdated { get; set; }
     private ElementReference titleInput = new();
     //This is the Cue, references te Id  of CornellNoteDetails
     private Dictionary<Guid, ElementReference> contentInputs = new();
@@ -530,6 +531,7 @@
             saveStatus = "Error";
             throw;
         }
+        await OnNoteUpdated.InvokeAsync();
     }
 
     private async Task AddDetail()
@@ -583,9 +585,9 @@
         {
             await contentInputs[newCueKey].FocusAsync();
             newCueKey = Guid.Empty;
-        }     
+        }
         if (!firstRender)
-            return;       
+            return;
         if (FocusField == "Title")
         {
             await JS.InvokeVoidAsync("selectText", titleInput);
@@ -593,18 +595,18 @@
         if (FocusField == "Content")
         {
             if (selectedNote.Cues.Count > 0)
-            {    
+            {
                 var firstCue = selectedNote.Cues
                 .OrderBy(x => x.CueSequence)
                 .First();
 
                 await contentInputs[firstCue.Id].FocusAsync();
             }
-            else 
+            else
                 await titleInput.FocusAsync();
-        }      
-        FocusField = null;  
+        }
+        FocusField = null;
 
-    }            
+    }
 
 }

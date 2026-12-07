@@ -1,4 +1,4 @@
-﻿@using System.Linq
+@using System.Linq
 @using System.Text.Json
 @using BYUNotes.Web.Models
 @using BYUNotes.Web.Services
@@ -254,6 +254,8 @@
 
     [Parameter]
     public string? FocusField { get; set; }
+    [Parameter]
+    public EventCallback OnNoteUpdated { get; set; }
 
     private ElementReference titleInput;
 
@@ -439,7 +441,9 @@
 
             } while (saveRequested);
 
-            saveStatus = "Saved";
+                saveStatus = "Saved";
+
+                await OnNoteUpdated.InvokeAsync();
         }
         catch (Exception ex)
         {

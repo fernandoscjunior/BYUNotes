@@ -21,7 +21,7 @@ public class NotesDbContext : IdentityDbContext<ApplicationUser>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
-        
+
         modelBuilder.Entity<Note>()
             .HasOne(note => note.User)
             .WithMany(user => user.Notes)
@@ -35,7 +35,11 @@ public class NotesDbContext : IdentityDbContext<ApplicationUser>
             .OnDelete(DeleteBehavior.Cascade);
 
         modelBuilder.Entity<NoteLabel>()
-            .HasKey(noteLabel => new { noteLabel.NoteId, noteLabel.LabelId });
+            .HasKey(noteLabel => new
+            {
+                noteLabel.NoteId,
+                noteLabel.LabelId
+            });
 
         modelBuilder.Entity<NoteLabel>()
             .HasOne(noteLabel => noteLabel.Note)
@@ -49,23 +53,32 @@ public class NotesDbContext : IdentityDbContext<ApplicationUser>
             .HasForeignKey(noteLabel => noteLabel.LabelId)
             .OnDelete(DeleteBehavior.Cascade);
 
+        // Cornell Notes
         modelBuilder.Entity<CornellNote>();
 
+        // Text Notes
         modelBuilder.Entity<TextNote>()
             .Property(n => n.Content)
             .HasColumnName("Content");
 
+        // Outline Notes
         modelBuilder.Entity<OutlineNote>()
             .Property(n => n.Content)
             .HasColumnName("Content");
 
+        // Mapping Notes
         modelBuilder.Entity<MappingNote>();
 
+        // Charting Notes
         modelBuilder.Entity<ChartingNote>();
-        
+
+        // Sentence Notes
         modelBuilder.Entity<SentenceNote>();
 
+        // Boxing Notes
         modelBuilder.Entity<BoxingNote>();
+
+        // Flashcards
+        modelBuilder.Entity<FlashcardNote>();
     }
 }
-

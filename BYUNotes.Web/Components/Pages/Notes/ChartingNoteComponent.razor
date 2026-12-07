@@ -308,7 +308,10 @@
     public EventCallback OnDelete { get; set; }
 
     [Parameter]
-    public string? FocusField { get; set; }    
+    public string? FocusField { get; set; }
+
+    [Parameter]
+    public EventCallback OnNoteUpdated { get; set; }
 
     int currentRowId = -1;
     int currentColumnId = -1;
@@ -316,7 +319,7 @@
     int newColumnId = -1;
     private ElementReference titleInput = new();
 
-    private Dictionary<string, ElementReference> contentInputs = new();    
+    private Dictionary<string, ElementReference> contentInputs = new();
 
     private List<string> columns = new();
     private List<ChartingRow> rows = new();
@@ -530,6 +533,7 @@
             Console.WriteLine(
                 $"CHARTING NOTE SAVE ERROR: {ex}");
         }
+        await OnNoteUpdated.InvokeAsync();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -537,7 +541,7 @@
         if (newRowId != -1)
         {
             var index = newRowId;
-            newRowId = -1;      
+            newRowId = -1;
             if (index >= 0 && index < rows.Count)
             {
                 var key = $"{rows[index].Id}~0";
@@ -553,7 +557,8 @@
 
             var columnIndex = newColumnId;
             var rowIndex = currentRowId;
-            if (columnIndex >= 0 && columnIndex < columns.Count)
+            if (columnIndex >= 0 && columnIndex < columns.Count &&
+    rowIndex >= 0 && rowIndex < rows.Count)
             {
                 var key = $"{rows[rowIndex].Id}~{columnIndex}";
 
@@ -562,8 +567,8 @@
                     await input.FocusAsync();
                 }
             }
-            newColumnId = -1;   
-        }        
+            newColumnId = -1;
+        }
         if (!firstRender)
             return;
         if (FocusField == "Title")
@@ -577,8 +582,8 @@
                 var key = $"{rows[0].Id}~0";
                 await contentInputs[key].FocusAsync();
             }
-        }      
-        FocusField = null;  
-    }            
+        }
+        FocusField = null;
+    }
 
 }

@@ -17,6 +17,7 @@ public class NoteService(
             .Where(u => u.UserId == userId)
             .AsSplitQuery()
             .Include(n => (n as CornellNote)!.Cues)
+            .Include(n => (n as FlashcardNote)!.Flashcards)
             .Include(n => n.NoteLabels)
                 .ThenInclude(noteLabel => noteLabel.Label)
             .OrderByDescending(n => n.LastEdited)
@@ -45,8 +46,8 @@ public class NoteService(
             throw new ArgumentException("Label color must be a six-digit hex color.", nameof(color));
 
         await using var db = await factory.CreateDbContextAsync();
-        if (await db.Labels.AnyAsync(label => 
-            label.UserId == userId && 
+        if (await db.Labels.AnyAsync(label =>
+            label.UserId == userId &&
             label.Name.ToLower() == normalizedName.ToLower()))
             throw new InvalidOperationException("A label with that name already exists.");
 
@@ -76,8 +77,8 @@ public class NoteService(
 
         var requestedIds = labelIds.Distinct().ToHashSet();
         var validIds = await db.Labels
-            .Where(label => 
-                label.UserId == userId && 
+            .Where(label =>
+                label.UserId == userId &&
                 requestedIds.Contains(label.Id))
             .Select(label => label.Id)
             .ToListAsync();
@@ -107,7 +108,7 @@ public class NoteService(
         await using var db = await factory.CreateDbContextAsync();
 
         var label = await db.Labels
-            .FirstOrDefaultAsync(label => 
+            .FirstOrDefaultAsync(label =>
                 label.Id == labelId &&
                 label.UserId == userId
                 );
@@ -123,7 +124,7 @@ public class NoteService(
         var userId = await currentUserService.GetUserIdAsync();
         note.UserId = userId;
         await using var db = await factory.CreateDbContextAsync();
-        
+
         db.Notes.Add(note);
         await db.SaveChangesAsync();
     }
@@ -138,7 +139,7 @@ public class NoteService(
         }
         await using var db = await factory.CreateDbContextAsync();
         var existing = await db.Notes
-            .FirstOrDefaultAsync(existingNote => 
+            .FirstOrDefaultAsync(existingNote =>
             existingNote.UserId == userId &&
             existingNote.Id == note.Id);
 
@@ -193,6 +194,54 @@ public class NoteService(
 
             await db.SaveChangesAsync();
         }
+        else if (note is FlashcardNote flashcardNote)
+        {
+            var existingNote = await db.Notes
+                .OfType<FlashcardNote>()
+                .Include(n => n.Flashcards)
+                .FirstOrDefaultAsync(n => n.Id == note.Id);
+
+            if (existingNote is null)
+                throw new InvalidOperationException("The Flashcard note no longer exists.");
+
+            // Delete removed cues
+            var deletedFlashcards = existingNote.Flashcards
+                .Where(c => !flashcardNote.Flashcards.Any(n => n.Id == c.Id))
+                .ToList();
+
+            foreach (var flashcard in deletedFlashcards)
+            {
+                existingNote.Flashcards.Remove(flashcard);
+                db.Remove(flashcard);
+            }
+
+            // Add or update flashcards
+            foreach (var flashcard in flashcardNote.Flashcards)
+            {
+                var existingFlashcard = existingNote.Flashcards
+                    .FirstOrDefault(c => c.Id == flashcard.Id);
+
+                if (existingFlashcard is null)
+                {
+                    var newFlashcard = new FlashcardDetail
+                    {
+                        Id = flashcard.Id,
+                        FlashcardSequence = flashcard.FlashcardSequence,
+                        Front = flashcard.Front,
+                        Back = flashcard.Back
+                    };
+
+                    db.Entry(newFlashcard).State = EntityState.Added;
+                    existingNote.Flashcards.Add(newFlashcard);
+                }
+                else
+                {
+                    db.Entry(existingFlashcard).CurrentValues.SetValues(flashcard);
+                }
+            }
+
+            await db.SaveChangesAsync();
+        }
         else
         {
             await db.SaveChangesAsync();
@@ -206,11 +255,11 @@ public class NoteService(
         {
             throw new UnauthorizedAccessException(
                 "You are not authorized to delete this note.");
-        }        
+        }
         await using var db = await factory.CreateDbContextAsync();
 
         var existingNote = await db.Notes
-            .FirstOrDefaultAsync(existingNote => 
+            .FirstOrDefaultAsync(existingNote =>
                 existingNote.UserId == userId &&
                 existingNote.Id == note.Id);
 

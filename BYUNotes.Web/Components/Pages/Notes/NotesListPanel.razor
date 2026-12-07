@@ -1,0 +1,217 @@
+@using System.Linq
+@using BYUNotes.Web.Models
+@using BYUNotes.Web.Services
+
+@inject NoteService NoteService
+
+<div class="d-flex flex-column ">
+    <div class="d-flex justify-content-between align-items-center"
+        @onclick="ToggleNotesPanel">
+
+        @if (IsNotesExpanded)
+        {
+            <h3 class="mb-0">My Notes</h3>
+        }
+
+        <i class="bi @(IsNotesExpanded ? "bi-chevron-left" : "bi-chevron-right")"></i>
+    </div>
+<div class="@(IsNotesExpanded ? "" : "d-none")">
+    <input class="form-control mb-3"
+           placeholder="Search notes..."
+           @bind="searchText"
+           @bind:event="oninput" />
+
+    <label class="form-label" for="subjectFilter">Subject</label>
+    <select id="subjectFilter" class="form-select mb-2" @bind="subjectFilter">
+        <option value="">All subjects</option>
+        @foreach (var subject in subjects)
+        {
+            <option value="@subject">@subject</option>
+        }
+    </select>
+
+    <label class="form-label" for="labelFilter">Label</label>
+    <select id="labelFilter" class="form-select mb-3" @bind="labelFilter">
+        <option value="">All labels</option>
+        @foreach (var label in Labels)
+        {
+            <option value="@label.Id">@label.Name</option>
+        }
+    </select>
+
+    @if (Notes.Count == 0)
+    {
+        <p class="text-muted">
+            No notes yet. Create your first note!
+        </p>
+    }
+    else if (!filteredNotes.Any())
+    {
+        <p class="text-muted">
+            No matching notes found.
+        </p>
+    }
+    else
+    {
+        @foreach (var group in groupedNotes)
+        {
+            <h5 class="mt-2">@(group.Key == "" ? "No subject" : group.Key)</h5>
+
+            @foreach (var note in group)
+            {
+                <button type="button"
+                        @key="note.Id"
+                        class="btn w-100 mb-2 text-start @(SelectedNote?.Id == note.Id ? "btn-primary" : "btn-outline-primary")"
+                        style="transition: none;"
+                        @onclick="() => SelectNoteAsync(note)">
+
+                    <strong>@note.Title</strong>
+                    <br />
+
+                    <small>
+                        Edited: @note.LastEdited.ToString("MMM dd, yyyy h:mm tt")
+                    </small>
+                    @if (note.NoteLabels.Count > 0)
+                    {
+                        <span class="d-block mt-1">
+                            @foreach (var noteLabel in note.NoteLabels)
+                            {
+                                <span class="badge rounded-pill me-1"
+                                      style="background-color: @noteLabel.Label.Color">
+                                    @noteLabel.Label.Name
+                                </span>
+                            }
+                        </span>
+                    }
+
+                </button>
+            }
+        }
+    }
+
+    <hr />
+
+    <label class="form-label" for="newNoteType">
+        Note Type
+    </label>
+
+    <select id="newNoteType"
+        class="form-select mb-2"
+        @bind="newNoteType">
+
+        <option value="Text">Text Note</option>
+        <option value="Cornell">Cornell Notes</option>
+        <option value="Outline">Outline Notes</option>
+        <option value="Mapping">Mapping Notes</option>
+        <option value="Charting">Charting Notes</option>
+        <option value="Sentence">Sentence Notes</option>
+        <option value="Boxing">Boxing Notes</option>
+        <option value="Flashcard">Flashcard Notes</option>
+
+    </select>
+
+    <button type="button"
+            class="btn btn-success w-100"
+            @onclick="CreateNoteAsync">
+
+        + New Note
+
+    </button>
+</div>
+</div>
+@code {
+    [Parameter, EditorRequired]
+    public List<Note> Notes { get; set; } = new();
+
+    [Parameter, EditorRequired]
+    public List<Label> Labels { get; set; } = new();
+
+    [Parameter]
+    public Note? SelectedNote { get; set; }
+
+    [Parameter]
+    public EventCallback<Note> OnNoteSelected { get; set; }
+
+    [Parameter]
+    public EventCallback<Note> OnNoteCreated { get; set; }
+
+[Parameter]
+    public EventCallback<Note> OnNoteUpdated { get; set; }
+
+    [Parameter]
+    public bool IsNotesExpanded { get; set; }
+
+    [Parameter]
+    public EventCallback OnToggleNotesPanel { get; set; }
+
+    private string newNoteType = "Text";
+    private string searchText = "";
+    private string subjectFilter = "";
+    private string labelFilter = "";
+
+    private IEnumerable<string> subjects =>
+        Notes.Select(note => note.Subject.Trim())
+            .Where(subject => !string.IsNullOrWhiteSpace(subject))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(subject => subject);
+
+    private IEnumerable<Note> filteredNotes =>
+        Notes.Where(note =>
+            (string.IsNullOrWhiteSpace(searchText)
+                || (note.Title ?? "").Contains(searchText, StringComparison.OrdinalIgnoreCase)
+                || note.NoteLabels.Any(noteLabel =>
+                    noteLabel.Label.Name.Contains(searchText, StringComparison.OrdinalIgnoreCase)))
+            && (string.IsNullOrWhiteSpace(subjectFilter)
+                || string.Equals(note.Subject, subjectFilter, StringComparison.OrdinalIgnoreCase))
+            && (string.IsNullOrWhiteSpace(labelFilter)
+                || note.NoteLabels.Any(noteLabel => noteLabel.LabelId.ToString() == labelFilter)));
+
+    private IEnumerable<IGrouping<string, Note>> groupedNotes =>
+        filteredNotes
+            .GroupBy(note => note.Subject.Trim())
+            .OrderBy(group => group.Key, StringComparer.OrdinalIgnoreCase);
+
+    protected override void OnParametersSet()
+    {
+        if (!string.IsNullOrWhiteSpace(labelFilter) &&
+            !Labels.Any(label => label.Id.ToString() == labelFilter))
+        {
+            labelFilter = "";
+        }
+    }
+
+    private async Task SelectNoteAsync(Note note)
+    {
+        await OnNoteSelected.InvokeAsync(note);
+    }
+
+    private async Task CreateNoteAsync()
+    {
+        Note note = newNoteType switch
+        {
+            "Cornell" => new CornellNote(),
+            "Outline" => new OutlineNote(),
+            "Mapping" => new MappingNote(),
+            "Charting" => new ChartingNote(),
+            "Sentence" => new SentenceNote(),
+            "Boxing" => new BoxingNote(),
+            "Flashcard" => new FlashcardNote(),
+            _ => new TextNote()
+        };
+
+        note.Title = "Untitled Note";
+
+        await NoteService.CreateNoteAsync(note);
+
+        Notes.Insert(0, note);
+
+        await OnNoteCreated.InvokeAsync(note);
+    }
+
+    private async Task ToggleNotesPanel()
+    {
+        await OnToggleNotesPanel.InvokeAsync();
+    }
+
+
+}
