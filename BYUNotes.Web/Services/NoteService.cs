@@ -46,8 +46,8 @@ public class NoteService(
             throw new ArgumentException("Label color must be a six-digit hex color.", nameof(color));
 
         await using var db = await factory.CreateDbContextAsync();
-        if (await db.Labels.AnyAsync(label => 
-            label.UserId == userId && 
+        if (await db.Labels.AnyAsync(label =>
+            label.UserId == userId &&
             label.Name.ToLower() == normalizedName.ToLower()))
             throw new InvalidOperationException("A label with that name already exists.");
 
@@ -77,8 +77,8 @@ public class NoteService(
 
         var requestedIds = labelIds.Distinct().ToHashSet();
         var validIds = await db.Labels
-            .Where(label => 
-                label.UserId == userId && 
+            .Where(label =>
+                label.UserId == userId &&
                 requestedIds.Contains(label.Id))
             .Select(label => label.Id)
             .ToListAsync();
@@ -108,7 +108,7 @@ public class NoteService(
         await using var db = await factory.CreateDbContextAsync();
 
         var label = await db.Labels
-            .FirstOrDefaultAsync(label => 
+            .FirstOrDefaultAsync(label =>
                 label.Id == labelId &&
                 label.UserId == userId
                 );
@@ -124,7 +124,7 @@ public class NoteService(
         var userId = await currentUserService.GetUserIdAsync();
         note.UserId = userId;
         await using var db = await factory.CreateDbContextAsync();
-        
+
         db.Notes.Add(note);
         await db.SaveChangesAsync();
     }
@@ -139,7 +139,7 @@ public class NoteService(
         }
         await using var db = await factory.CreateDbContextAsync();
         var existing = await db.Notes
-            .FirstOrDefaultAsync(existingNote => 
+            .FirstOrDefaultAsync(existingNote =>
             existingNote.UserId == userId &&
             existingNote.Id == note.Id);
 
@@ -241,7 +241,7 @@ public class NoteService(
             }
 
             await db.SaveChangesAsync();
-        }        
+        }
         else
         {
             await db.SaveChangesAsync();
@@ -255,11 +255,11 @@ public class NoteService(
         {
             throw new UnauthorizedAccessException(
                 "You are not authorized to delete this note.");
-        }        
+        }
         await using var db = await factory.CreateDbContextAsync();
 
         var existingNote = await db.Notes
-            .FirstOrDefaultAsync(existingNote => 
+            .FirstOrDefaultAsync(existingNote =>
                 existingNote.UserId == userId &&
                 existingNote.Id == note.Id);
 

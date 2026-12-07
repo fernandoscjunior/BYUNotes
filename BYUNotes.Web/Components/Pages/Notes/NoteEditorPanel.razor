@@ -255,16 +255,27 @@
                 FocusField="@FocusField"
                 OnNoteUpdated="NotifyNoteUpdatedAsync" />
         }
+
+        <!-- BOXING NOTES -->
+        else if (SelectedNote is BoxingNote boxingNote)
+        {
+            <BoxingNoteComponent
+                @key="boxingNote.Id"
+                SelectedNote="@boxingNote"
+                OnDelete="DeleteNoteAsync"
+                FocusField="@FocusField" />
+        }
+
         <!-- FLASHCARD NOTES -->
-        @if (SelectedNote is FlashcardNote flashcardNote)
+        else if (SelectedNote is FlashcardNote flashcardNote)
         {
             <FlashcardNoteComponent
                 @key="flashcardNote.Id"
                 SelectedNote="@flashcardNote"
                 OnDelete="DeleteNoteAsync"
-                FocusField="@FocusField" 
-                OnNoteUpdated="NotifyNoteUpdatedAsync"/>
-        }        
+                FocusField="@FocusField"
+                OnNoteUpdated="NotifyNoteUpdatedAsync" />
+        }
     }
     else
     {

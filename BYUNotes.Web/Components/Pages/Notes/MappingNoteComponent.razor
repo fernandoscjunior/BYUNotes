@@ -29,7 +29,7 @@
 <label class="form-label">Title</label>
 
 <input class="form-control mb-3"
-       @bind="SelectedNote.Title"       
+       @bind="SelectedNote.Title"
        @bind:event="oninput"
        @ref="titleInput"
        @bind:after="OnNoteChanged"
@@ -764,7 +764,7 @@
         }
         if (!firstRender)
             return;
-            
+
         if (FocusField == "Title")
         {
             await JS.InvokeVoidAsync("selectText", titleInput);
@@ -772,9 +772,9 @@
         if (FocusField == "Content")
         {
             await contentInput.FocusAsync();
-        }      
-        FocusField = null;  
-    }            
+        }
+        FocusField = null;
+    }
 
     // RECEIVE DRAGGED POSITIONS FROM JAVASCRIPT
 

@@ -308,7 +308,7 @@
     public EventCallback OnDelete { get; set; }
 
     [Parameter]
-    public string? FocusField { get; set; }    
+    public string? FocusField { get; set; }
 
     [Parameter]
     public EventCallback OnNoteUpdated { get; set; }
@@ -319,7 +319,7 @@
     int newColumnId = -1;
     private ElementReference titleInput = new();
 
-    private Dictionary<string, ElementReference> contentInputs = new();    
+    private Dictionary<string, ElementReference> contentInputs = new();
 
     private List<string> columns = new();
     private List<ChartingRow> rows = new();
@@ -541,7 +541,7 @@
         if (newRowId != -1)
         {
             var index = newRowId;
-            newRowId = -1;      
+            newRowId = -1;
             if (index >= 0 && index < rows.Count)
             {
                 var key = $"{rows[index].Id}~0";
@@ -567,8 +567,8 @@
                     await input.FocusAsync();
                 }
             }
-            newColumnId = -1;   
-        }        
+            newColumnId = -1;
+        }
         if (!firstRender)
             return;
         if (FocusField == "Title")
@@ -582,8 +582,8 @@
                 var key = $"{rows[0].Id}~0";
                 await contentInputs[key].FocusAsync();
             }
-        }      
-        FocusField = null;  
-    }            
+        }
+        FocusField = null;
+    }
 
 }
