@@ -248,25 +248,47 @@ public class NoteService(
         }
     }
 
+    
+
     public async Task DeleteNoteAsync(Note note)
     {
         var userId = await currentUserService.GetUserIdAsync();
+
         if (note.UserId != userId)
         {
             throw new UnauthorizedAccessException(
                 "You are not authorized to delete this note.");
         }
+
         await using var db = await factory.CreateDbContextAsync();
 
         var existingNote = await db.Notes
-            .FirstOrDefaultAsync(existingNote =>
-                existingNote.UserId == userId &&
-                existingNote.Id == note.Id);
+            .AsSplitQuery()
+            .Include(n => n.NoteLabels)
+            .Include(n => (n as CornellNote)!.Cues)
+            .Include(n => (n as FlashcardNote)!.Flashcards)
+            .FirstOrDefaultAsync(n =>
+                n.UserId == userId &&
+                n.Id == note.Id);
 
         if (existingNote is null)
-            throw new InvalidOperationException("The note no longer exists.");
+            throw new InvalidOperationException(
+                "The note no longer exists.");
+
+        db.NoteLabels.RemoveRange(existingNote.NoteLabels);
+
+        if (existingNote is CornellNote cornellNote)
+        {
+            db.RemoveRange(cornellNote.Cues);
+        }
+
+        if (existingNote is FlashcardNote flashcardNote)
+        {
+            db.RemoveRange(flashcardNote.Flashcards);
+        }
 
         db.Notes.Remove(existingNote);
         await db.SaveChangesAsync();
     }
+
 }
